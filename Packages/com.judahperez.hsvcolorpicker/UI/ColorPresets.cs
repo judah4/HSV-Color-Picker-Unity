@@ -37,6 +37,14 @@ namespace HSVPicker
         private void GenerateDefaultPresetColours()
         {
             List<Color> empty = new List<Color>();
+
+            // This runs in Start and, with RegenerateOnOpen, in every OnEnable. Remove the previous subscription so that
+            // OnDestroy removes the only one; otherwise the shared preset list keeps calling this picker after it is destroyed.
+            if (_colors != null)
+            {
+                _colors.OnColorsUpdated -= OnColorsUpdate;
+            }
+
             _colors = ColorPresetManager.Get(picker.Setup.PresetColorsId);
             _colors.UpdateList(empty);
 
